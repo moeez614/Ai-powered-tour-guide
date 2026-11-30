@@ -14,7 +14,7 @@ function App() {
 
   return (
     <>
-      <h1>welcome from client</h1>
+      <h1>welcome from Nock</h1>
       <h2>{count}</h2>
     </>
   )
