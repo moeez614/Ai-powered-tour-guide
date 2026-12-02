@@ -1,23 +1,11 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy ,Suspense} from 'react'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState()
-  useEffect(() => {
-      fetch("http://localhost:4000/api/message")
-      .then((res) => res.json())
-      .then((data) => setCount(data.message))
-      .catch((err) =>{
-        console.error("error from message" , err)
-      })
-  }, [])
+// const Home = lazy(()=>import('./pages/Home'))
+import Home from "./pages/Home";
 
-  return (
-    <>
-      <h1>welcome from Nock</h1>
-      <h2>{count}</h2>
-    </>
-  )
+function App() {
+  return <Home />;
 }
 
-export default App
+export default App;
