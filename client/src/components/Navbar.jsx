@@ -6,7 +6,7 @@ import "./Navbar.css";
 const navigation = [
   { label: "Explore", href: "#destinations" },
   { label: "Updates", href: "#updates" },
-  { label: "Stories", href: "#stories" },
+  { label: "Stories", href: "/blogs" },
 ];
 
 function Navbar() {

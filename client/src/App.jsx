@@ -1,11 +1,33 @@
-import { useState, useEffect, lazy ,Suspense} from 'react'
-import './App.css'
 
-// const Home = lazy(()=>import('./pages/Home'))
-import Home from "./pages/Home";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import "./App.css";
 
+// loader
+import Loader from "./components/Loader"
+// Pages
+const Home = lazy(() => import("./pages/Home"));
+const Blogs = lazy(() => import("./pages/Blogs"));
+const BlogArticle = lazy(()=> import("./pages/BlogArticle"))
+const Login = lazy(() => import('./pages/Login'))
+// components
 function App() {
-  return <Home />;
+  return (
+    <BrowserRouter>
+      <Suspense
+        fallback={
+          <Loader />
+        }
+      >
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/blogs" element={<Blogs />} />
+          <Route path="/blogs/:slug" element={<BlogArticle />} />
+          <Route path="/login" element={<Login />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
 }
 
 export default App;

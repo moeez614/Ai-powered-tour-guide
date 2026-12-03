@@ -17,7 +17,7 @@
 .footer-brand {
   display: inline-block;
   color: #fff;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--font-heading);
   font-size: 34px;
   font-weight: 600;
   letter-spacing: -2px;
