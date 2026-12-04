@@ -1,21 +1,15 @@
-
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  ArrowRight,
-  CloudSun,
-  Landmark,
-  CalendarDays,
-  MapPin,
-  Search,
-} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+
 const destinations = [
   {
     name: "Hunza Valley",
     country: "Pakistan",
     category: "Mountains",
+    description:
+      "Discover breathtaking mountain views, peaceful valleys, and unforgettable landscapes.",
     image:
       "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=900&q=85",
   },
@@ -23,6 +17,8 @@ const destinations = [
     name: "Skardu",
     country: "Pakistan",
     category: "Nature",
+    description:
+      "Explore crystal-clear lakes, dramatic mountains, and the beauty of northern Pakistan.",
     image:
       "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=85",
   },
@@ -30,10 +26,40 @@ const destinations = [
     name: "Lahore",
     country: "Pakistan",
     category: "Culture & heritage",
+    description:
+      "Experience historic architecture, traditional food, and the vibrant spirit of Lahore.",
     image:
       "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?w=900&q=85",
   },
+  {
+    name: "Fairy Meadows",
+    country: "Pakistan",
+    category: "Adventure",
+    description:
+      "Enjoy spectacular views of Nanga Parbat and a memorable mountain adventure.",
+    image:
+      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&q=85",
+  },
+  {
+    name: "Swat Valley",
+    country: "Pakistan",
+    category: "Nature",
+    description:
+      "Experience lush green valleys, flowing rivers, and beautiful mountain scenery.",
+    image:
+      "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900&q=85",
+  },
+  {
+    name: "Murree",
+    country: "Pakistan",
+    category: "Hill station",
+    description:
+      "Escape into cool mountain weather, pine forests, and scenic hilltop views.",
+    image:
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=85",
+  },
 ];
+
 
 const stories = [
   {
@@ -89,22 +115,54 @@ function SectionTitle({ eyebrow, title, description, link }) {
 
 function DestinationCard({ place }) {
   return (
-    <a className="destination-card" href="/explore">
-      <div className="destination-image">
-        <img src={place.image} alt={place.name} loading="lazy" />
-        <span className="image-category">{place.category}</span>
-      </div>
+    <article className="destination-card">
+      <Link
+        className="destination-image"
+        to={`/plan-trip?destination=${encodeURIComponent(place.name)}`}
+      >
+        <img
+          src={place.image}
+          alt={place.name}
+          loading="lazy"
+        />
+
+        <span className="image-category">
+          {place.category}
+        </span>
+
+        <span className="destination-image-arrow">
+          ↗
+        </span>
+      </Link>
+
       <div className="destination-info">
-        <h3>{place.name}</h3>
-        <p>{place.country}</p>
+        <div>
+          <p className="destination-location">
+            {place.country}
+          </p>
+
+          <h3>{place.name}</h3>
+
+          <p className="destination-description">
+            {place.description}
+          </p>
+        </div>
+
+        <Link
+          className="destination-explore"
+          to={`/plan-trip?destination=${encodeURIComponent(place.name)}`}
+        >
+          Explore destination <span>→</span>
+        </Link>
       </div>
-    </a>
+    </article>
   );
 }
 
 function Home() {
   const [country, setCountry] = useState("Pakistan");
   const [search, setSearch] = useState("");
+  const navigate = useNavigate();
 
   const visibleDestinations = destinations.filter((place) => {
     const matchesCountry = place.country === country;
@@ -116,9 +174,12 @@ function Home() {
   });
 
   function handleSearch(event) {
-    event.preventDefault();
-    window.location.href = `/explore?q=${encodeURIComponent(search)}&country=${encodeURIComponent(country)}`;
-  }
+  event.preventDefault();
+
+  navigate(
+    `/plan-trip?destination=${encodeURIComponent(search)}&country=${encodeURIComponent(country)}`
+  );
+}
 
   return (
     <>
@@ -182,7 +243,7 @@ function Home() {
             eyebrow="Start somewhere"
             title="Places worth the journey"
             description="A few places to get your next journey started."
-            link={{ label: "Explore destinations", href: "/explore" }}
+          link={{ label: "Explore destinations", href: "/plan-trip" }}
           />
 
           <div className="destination-grid">
@@ -255,7 +316,7 @@ function Home() {
         <section className="closing-section">
           <p className="eyebrow">Your next journey starts here</p>
           <h2>Go beyond the usual.</h2>
-          <a href="/explore" className="closing-link">
+         <a href="/plan-trip" className="closing-link">
             Find your next place <span aria-hidden="true">→</span>
           </a>
         </section>

@@ -1,0 +1,541 @@
+
+/* =========================================
+   NOCK — TRIP PLANNER
+========================================= */
+
+.plan-trip-page {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* HERO SECTION */
+
+.plan-trip-hero {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  align-items: center;
+  gap: 64px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 90px 7%;
+}
+
+.plan-trip-hero-content {
+  max-width: 570px;
+}
+
+.plan-trip-eyebrow {
+  display: inline-block;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  margin-bottom: 24px;
+}
+
+.plan-trip-hero h1 {
+  font-family: var(--font-editorial);
+  font-size: clamp(48px, 6vw, 76px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 0 0 25px;
+}
+
+.plan-trip-hero h1 em {
+  color: var(--green);
+  font-weight: 400;
+}
+
+.plan-trip-hero-content > p {
+  max-width: 470px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.9;
+  margin-bottom: 32px;
+}
+
+.hero-scroll-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--green-dark);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  border-bottom: 1px solid var(--green);
+  padding-bottom: 8px;
+  transition: gap 0.25s ease;
+}
+
+.hero-scroll-link:hover {
+  gap: 22px;
+}
+
+.hero-scroll-link span {
+  font-size: 20px;
+}
+
+.plan-trip-hero-image {
+  height: 470px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.plan-trip-hero-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.hero-image-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 55px 28px 25px;
+  color: white;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+}
+
+.hero-image-caption span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hero-image-caption strong {
+  font-family: var(--font-editorial);
+  font-size: 25px;
+  font-weight: 400;
+}
+
+/* PLANNER SECTION */
+
+.trip-planner-section {
+  background: #f1f1e9;
+  padding: 95px 7% 110px;
+}
+
+.planner-intro {
+  max-width: 1320px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.planner-intro .plan-trip-eyebrow {
+  margin-bottom: 15px;
+}
+
+.planner-intro h2 {
+  font-family: var(--font-editorial);
+  font-size: clamp(38px, 5vw, 54px);
+  font-weight: 400;
+  letter-spacing: -1px;
+  margin: 0 0 15px;
+}
+
+.planner-intro p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* FORM */
+
+.trip-planner-form {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 55px 65px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: 0 15px 50px rgba(36, 40, 32, 0.045);
+}
+
+.planner-form-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.planner-form-heading > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.planner-form-heading h3 {
+  margin: 2px 0 7px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.planner-form-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.planner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.planner-field label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.planner-field input,
+.planner-field select {
+  width: 100%;
+  min-height: 51px;
+  padding: 0 15px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.planner-field input:focus,
+.planner-field select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(69, 93, 73, 0.09);
+}
+
+.planner-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.planner-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 38px 0;
+}
+
+/* INTERESTS */
+
+.interest-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.interest-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 17px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: white;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.interest-option > span {
+  font-size: 16px;
+  color: var(--green);
+}
+
+.interest-option:hover {
+  border-color: var(--green);
+}
+
+.interest-option.selected {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.interest-option.selected > span {
+  color: white;
+}
+
+/* SUBMIT */
+
+.planner-submit-area {
+  margin-top: 45px;
+  text-align: center;
+}
+
+.generate-trip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 55px;
+  padding: 0 28px;
+  background: var(--green);
+  color: white;
+  border: 1px solid var(--green);
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.generate-trip-button:hover {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+}
+
+.generate-trip-button span {
+  font-size: 19px;
+}
+
+.planner-submit-area p {
+  margin: 17px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.3px;
+}
+
+/* SUBMISSION PREVIEW */
+
+.planner-confirmation {
+  margin-top: 30px;
+  padding: 25px;
+  background: var(--green-light);
+  border-left: 4px solid var(--green);
+  border-radius: 3px;
+}
+
+.planner-confirmation h3 {
+  margin: 0 0 15px;
+  color: var(--green-dark);
+  font-size: 17px;
+}
+
+.planner-confirmation p {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 2;
+}
+
+.planner-confirmation small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+  .plan-trip-hero {
+    gap: 35px;
+    padding: 70px 5%;
+  }
+
+  .plan-trip-hero-image {
+    height: 390px;
+  }
+
+  .trip-planner-form {
+    padding: 45px 35px;
+  }
+}
+
+@media (max-width: 650px) {
+  .plan-trip-hero {
+    grid-template-columns: 1fr;
+    padding: 55px 6%;
+    gap: 35px;
+  }
+
+  .plan-trip-hero h1 {
+    font-size: 49px;
+  }
+
+  .plan-trip-hero-image {
+    height: 340px;
+  }
+
+  .trip-planner-section {
+    padding: 70px 5%;
+  }
+
+  .planner-intro {
+    margin-bottom: 35px;
+  }
+
+  .trip-planner-form {
+    padding: 35px 22px;
+  }
+
+  .planner-fields-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .planner-form-heading {
+    gap: 13px;
+  }
+
+  .planner-form-heading h3 {
+    font-size: 16px;
+  }
+
+  .interest-options {
+    gap: 9px;
+  }
+
+  .interest-option {
+    padding: 10px 12px;
+  }
+
+  .generate-trip-button {
+    width: 100%;
+  }
+}
+/* TYPEWRITER EFFECT */
+
+.plan-trip-hero-content h1 .typing-text {
+  color: #000000 !important;
+}
+.plan-trip-hero-content h1 .typing-cursor {
+  color: var(--green) !important;
+}
+
+.typing-cursor {
+  display: inline-block;
+  color: var(--green);
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 400;
+  margin-left: 3px;
+  animation: cursorBlink 0.5s infinite;
+}
+
+@keyframes cursorBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+/* DESTINATION AUTOCOMPLETE */
+
+.destination-search-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.destination-suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: 0 12px 30px rgba(36, 40, 32, 0.12);
+  overflow: hidden;
+  animation: suggestionsAppear 0.2s ease;
+}
+
+.destination-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.destination-suggestion:last-child {
+  border-bottom: none;
+}
+
+.destination-suggestion:hover {
+  background: var(--green-light);
+}
+
+.suggestion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--green-light);
+  color: var(--green);
+  font-size: 18px;
+}
+
+.suggestion-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.suggestion-details strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.suggestion-details small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@keyframes suggestionsAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.date-error {
+  color: #c0392b;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
