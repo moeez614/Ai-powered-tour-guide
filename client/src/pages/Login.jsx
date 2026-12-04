@@ -1,39 +1,124 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { Eye, EyeOff, ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { GoogleLogin } from "@react-oauth/google";
+import { apiRequest } from "../services/api";
 
+import { useAuth } from "../context/AuthContext";
 function GoogleIcon() {
-    return (
-        <svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true">
-            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z" />
-            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.5H5.8v5.3A20 20 0 0 0 24 44Z" />
-            <path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7.1v-5.3H5.8a20 20 0 0 0 0 17.7l6.8-5.3Z" />
-            <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z" />
-        </svg>
-    );
+  return (
+    <svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true">
+      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z" />
+      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.5H5.8v5.3A20 20 0 0 0 24 44Z" />
+      <path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7.1v-5.3H5.8a20 20 0 0 0 0 17.7l6.8-5.3Z" />
+      <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z" />
+    </svg>
+  );
 }
 
 function Login() {
-    const [showPassword, setShowPassword] = useState(false);
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
-    function handleSubmit(event) {
-        event.preventDefault();
-        // Connect your authentication API here.
-        console.log({ email, password, rememberMe });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const [verificationMessage, setVerificationMessage] = useState("");
+
+  const { login, googleLogin } = useAuth();
+
+  const navigate = useNavigate();
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    setError("");
+    setSubmitting(true);
+
+    try {
+      await login(email, password);
+
+      const loggedInUser = await login(email, password);
+
+      navigate(
+        loggedInUser.profileCompleted
+          ? "/"
+          : "/complete-profile",
+        { replace: true }
+      );
+
+    } catch (error) {
+      setError(error.message);
+
+    } finally {
+      setSubmitting(false);
     }
+  }
+  async function resendVerification() {
+    try {
+      const data = await apiRequest(
+        "/account/resend-verification",
+        {
+          method: "POST",
+          body: JSON.stringify({ email })
+        }
+      );
 
-    function handleGoogleLogin() {
-        // Connect Google OAuth here.
-        console.log("Google login clicked");
+      setVerificationMessage(data.message);
+
+    } catch {
+      setVerificationMessage(
+        "Unable to process your request."
+      );
     }
+  }
+  async function handleGoogleSuccess(response) {
+    setError("");
+    setSubmitting(true);
 
-    return (
-        <>
-            <style>{`
+    try {
+      if (!response.credential) {
+        throw new Error("Google authentication failed");
+      }
+
+      await googleLogin(response.credential);
+
+      const loggedInUser = await googleLogin(
+        response.credential
+      );
+
+      navigate(
+        loggedInUser.profileCompleted
+          ? "/"
+          : "/complete-profile",
+        { replace: true }
+      );
+
+    } catch (error) {
+      setError(error.message);
+
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    // Connect your authentication API here.
+    console.log({ email, password, rememberMe });
+  }
+
+  function handleGoogleLogin() {
+    // Connect Google OAuth here.
+    console.log("Google login clicked");
+  }
+
+  return (
+    <>
+      <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
         * {
@@ -561,139 +646,161 @@ function Login() {
         }
       `}</style>
 
-            <main className="nock-login">
-                <section className="login-visual" aria-label="Travel photograph">
-                    <img
-                        src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=90"
-                        alt="Mountain lake surrounded by alpine mountains"
-                    />
+      <main className="nock-login">
+        <section className="login-visual" aria-label="Travel photograph">
+          <img
+            src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=90"
+            alt="Mountain lake surrounded by alpine mountains"
+          />
 
-                    <div className="login-visual-content">
+          <div className="login-visual-content">
 
 
-                        <h1>Somewhere out there, your next story awaits.</h1>
+            <h1>Somewhere out there, your next story awaits.</h1>
 
-                        <p>
-                            Discover remarkable places, understand their stories
-                            and make every journey meaningful.
-                        </p>
-                    </div>
-                </section>
+            <p>
+              Discover remarkable places, understand their stories
+              and make every journey meaningful.
+            </p>
+          </div>
+        </section>
 
-                <section className="login-panel">
-                    <div className="login-top">
-                        <Link to="/" className="login-logo" aria-label="NOCK home">
-                            nock<span>.</span>
-                        </Link>
+        <section className="login-panel">
+          <div className="login-top">
+            <Link to="/" className="login-logo" aria-label="NOCK home">
+              nock<span>.</span>
+            </Link>
 
-                        <Link to="/" className="login-back">
-                            <ArrowLeft size={13} />
-                            Back to home
-                        </Link>
-                    </div>
+            <Link to="/" className="login-back">
+              <ArrowLeft size={13} />
+              Back to home
+            </Link>
+          </div>
 
-                    <div className="login-form-wrap">
+          <div className="login-form-wrap">
 
-                        <h2 className="login-heading">Sign in to NOCK</h2>
+            <h2 className="login-heading">Sign in to NOCK</h2>
 
-                        <p className="login-description">
-                            Pick up where your curiosity left off.
-                            Your next journey starts here.
-                        </p>
+            <p className="login-description">
+              Pick up where your curiosity left off.
+              Your next journey starts here.
+            </p>
+            <div className="login-google">
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={() => {
+                  setError("Google sign-in failed");
+                }}
+                useOneTap={false}
+                theme="outline"
+                shape="rectangular"
+                size="large"
+              />
+            </div>
+            {error && (
+              <p
+                role="alert"
+                style={{
+                  color: "#c0392b",
+                  fontSize: "12px",
+                  marginBottom: "12px"
+                }}
+              >
+                {error}
+              </p>
+            )}
 
-                        <button
-                            type="button"
-                            className="login-google"
-                            onClick={handleGoogleLogin}
-                        >
-                            <GoogleIcon />
-                            Continue with Google
-                        </button>
 
-                        <div className="login-divider">OR CONTINUE WITH EMAIL</div>
+            <div className="login-divider">OR CONTINUE WITH EMAIL</div>
 
-                        <form onSubmit={handleSubmit}>
-                            <div className="login-field">
-                                <label htmlFor="login-email">Email address</label>
+            <form onSubmit={handleSubmit}>
+              <div className="login-field">
+                <label htmlFor="login-email">Email address</label>
 
-                                <input
-                                    id="login-email"
-                                    className="login-input"
-                                    type="email"
-                                    placeholder="you@example.com"
-                                    value={email}
-                                    onChange={(event) => setEmail(event.target.value)}
-                                    autoComplete="email"
-                                    required
-                                />
-                            </div>
+                <input
+                  id="login-email"
+                  className="login-input"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
 
-                            <div className="login-field">
-                                <label htmlFor="login-password">Password</label>
+              <div className="login-field">
+                <label htmlFor="login-password">Password</label>
 
-                                <div className="login-input-wrap">
-                                    <input
-                                        id="login-password"
-                                        className="login-input login-password-input"
-                                        type={showPassword ? "text" : "password"}
-                                        placeholder="Enter your password"
-                                        value={password}
-                                        onChange={(event) => setPassword(event.target.value)}
-                                        autoComplete="current-password"
-                                        required
-                                    />
+                <div className="login-input-wrap">
+                  <input
+                    id="login-password"
+                    className="login-input login-password-input"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
 
-                                    <button
-                                        type="button"
-                                        className="login-password-toggle"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        aria-label={showPassword ? "Hide password" : "Show password"}
-                                    >
-                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                                    </button>
-                                </div>
-                            </div>
+                  <button
+                    type="button"
+                    className="login-password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
 
-                            <div className="login-options">
-                                <label className="login-remember">
-                                    <input
-                                        type="checkbox"
-                                        checked={rememberMe}
-                                        onChange={(event) => setRememberMe(event.target.checked)}
-                                    />
-                                    Remember me
-                                </label>
+              <div className="login-options">
+                <Link to="/forgot-password" className="login-forgot">
+                  Forgot password?
+                </Link>
+              </div>
+              <button
+                type="button"
+                onClick={resendVerification}
+              >
+                Resend verification email
+              </button>
 
-                                <Link to="/forgot-password" className="login-forgot">
-                                    Forgot password?
-                                </Link>
-                            </div>
+              {verificationMessage && (
+                <p>{verificationMessage}</p>
+              )}
 
-                            <button type="submit" className="login-submit">
-                                Sign in
-                                <ArrowUpRight size={14} />
-                            </button>
-                        </form>
 
-                        <p className="login-signup">
-                            Don't have an account?
-                            <Link to="/signup">Create an account</Link>
-                        </p>
-                    </div>
+              <button
+                type="submit"
+                className="login-submit"
+                disabled={submitting}
+              >
+                {submitting ? "Signing in..." : "Sign in"}
+                <ArrowUpRight size={14} />
+              </button>
+            </form>
 
-                    <div className="login-footer">
-                        <span>© {new Date().getFullYear()} NOCK</span>
+            <p className="login-signup">
+              Don't have an account?
+              <Link to="/signup">Create an account</Link>
+            </p>
+          </div>
 
-                        <span>
-                            <Link to="/privacy">Privacy</Link>
-                            {" · "}
-                            <Link to="/terms">Terms</Link>
-                        </span>
-                    </div>
-                </section>
-            </main>
-        </>
-    );
+          <div className="login-footer">
+            <span>© {new Date().getFullYear()} NOCK</span>
+
+            <span>
+              <Link to="/privacy">Privacy</Link>
+              {" · "}
+              <Link to="/terms">Terms</Link>
+            </span>
+          </div>
+        </section>
+      </main>
+    </>
+  );
 }
 
 export default Login;
