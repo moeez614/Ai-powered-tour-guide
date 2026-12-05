@@ -18,6 +18,7 @@ const Blogs = lazy(() => import("./pages/Blogs"));
 const BlogArticle = lazy(() => import("./pages/BlogArticle"));
 const Login = lazy(() => import("./pages/Login"));
 const PlanTrip = lazy(() => import("./pages/PlanTrip"));
+const Itinerary = lazy(() => import("./pages/Itinerary"));
 const Signup = lazy(() => import("./pages/Signup"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const CompleteProfile = lazy(() => import("./pages/CompleteProfile"));
@@ -50,6 +51,7 @@ function App() {
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/plan-trip" element={<PlanTrip />} />
+            <Route path="/itinerary" element={<Itinerary />} />
             {/* Add other protected pages here */}
           </Route>
         </Routes>
