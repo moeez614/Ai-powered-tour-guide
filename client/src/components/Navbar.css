@@ -168,3 +168,21 @@
     transition: none !important;
   }
 }
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.nav-user img {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.nav-user button {
+    padding: 9px 12px;
+    border: 1px solid #d8d8ce;
+    background: transparent;
+    cursor: pointer;
+}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import "./Navbar.css";
+import { useAuth } from "../context/AuthContext";
 
 const navigation = [
   { label: "Explore", href: "#destinations" },
@@ -11,6 +12,7 @@ const navigation = [
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, loading, logout } = useAuth();
 
   function closeMenu() {
     setMenuOpen(false);
@@ -37,10 +39,35 @@ function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <a className="nav-login" href="/login">
-            Sign in
-            <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
-          </a>
+          {!loading && (
+            user ? (
+              <div className="nav-user">
+                {user.profileImage && (
+                  <img
+                    src={user.profileImage}
+                    alt=""
+                    width="32"
+                    height="32"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
+
+                <span>{user.name}</span>
+
+                <button
+                  type="button"
+                  onClick={logout}
+                >
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <a className="nav-login" href="/login">
+                Sign in
+                <ArrowUpRight size={15} />
+              </a>
+            )
+          )}
 
           <button
             className="mobile-menu-toggle"
