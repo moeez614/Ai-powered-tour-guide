@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -98,6 +98,7 @@ const destinationOptions = [
 
 function PlanTrip() {
   const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
 
   // Destination state
   const [destination, setDestination] = useState(
@@ -161,7 +162,8 @@ function PlanTrip() {
   }
 
   // Handle trip form submission
-  function handleSubmit(event) {
+  
+function handleSubmit(event) {
   event.preventDefault();
 
   const today = new Date().toLocaleDateString("en-CA");
@@ -180,7 +182,19 @@ function PlanTrip() {
 
   setDateError("");
   setSubmitted(true);
+
+  navigate("/itinerary", {
+    state: {
+      destination,
+      startDate,
+      endDate,
+      travelers,
+      budget,
+      selectedInterests,
+    },
+  });
 }
+
   return (
     <>
       <Navbar />
