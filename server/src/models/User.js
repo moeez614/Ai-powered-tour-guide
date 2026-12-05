@@ -65,11 +65,14 @@ const userSchema = new mongoose.Schema(
             type: Date,
             default: null
         },
-
         profileCompleted: {
             type: Boolean,
             default: false
-        }
+        },
+        verificationEmailSentAt: {
+            type: Date,
+            default: null
+        },
     },
     {
         timestamps: true

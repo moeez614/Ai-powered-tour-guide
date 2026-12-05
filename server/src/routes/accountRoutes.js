@@ -9,8 +9,12 @@ import {
 } from "../controllers/accountController.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
-import { authLimiter } from "../middleware/rateLimiter.js";
 import { originCheck } from "../middleware/originCheck.js";
+import {
+    authLimiter,
+    resendVerificationLimiter,
+    passwordResetLimiter
+} from "../middleware/rateLimiter.js";
 
 const router = express.Router();
 
@@ -23,22 +27,21 @@ router.post(
 
 router.post(
     "/resend-verification",
-    originCheck,
-    authLimiter,
+    resendVerificationLimiter,
     resendVerification
 );
 
 router.post(
     "/forgot-password",
     originCheck,
-    authLimiter,
+    passwordResetLimiter,
     forgotPassword
 );
 
 router.post(
     "/reset-password",
     originCheck,
-    authLimiter,
+    passwordResetLimiter,
     resetPassword
 );
 

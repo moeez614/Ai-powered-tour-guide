@@ -14,14 +14,14 @@ const refreshMaxAge = REFRESH_DAYS * 24 * 60 * 60 * 1000;
 export const createAccessToken = (user) => {
     return jwt.sign(
         {
-            sub: user._id.toString(),
-            email: user.email
+            sub: user._id.toString()
         },
         process.env.JWT_ACCESS_SECRET,
         {
-            expiresIn: process.env.JWT_ACCESS_EXPIRES || "15m",
+            expiresIn: "15m",
             issuer: "nock-api",
-            audience: "nock-client"
+            audience: "nock-client",
+            algorithm: "HS256"
         }
     );
 };

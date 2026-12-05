@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { apiRequest } from "../services/api";
-
 import "../styles/Account.css";
 
 export default function VerifyEmail() {
@@ -11,38 +11,39 @@ export default function VerifyEmail() {
     const [status, setStatus] = useState("loading");
     const [message, setMessage] = useState("");
 
-    useEffect(() => {
-        const token = params.get("token");
+    const requestRef = useRef(null);
 
+    const token = params.get("token");
+
+    useEffect(() => {
         if (!token) {
             setStatus("error");
             setMessage("Verification token is missing");
             return;
         }
 
-        let active = true;
+        // Reuse the same request during React StrictMode
+        if (!requestRef.current || requestRef.current.token !== token) {
+            requestRef.current = {
+                token,
+                promise: apiRequest("/account/verify-email", {
+                    method: "POST",
+                    body: JSON.stringify({ token })
+                })
+            };
+        }
 
-        apiRequest("/account/verify-email", {
-            method: "POST",
-            body: JSON.stringify({ token })
-        })
-            .then(data => {
-                if (!active) return;
-
+        requestRef.current.promise
+            .then((data) => {
                 setStatus("success");
                 setMessage(data.message);
             })
-            .catch(error => {
-                if (!active) return;
-
+            .catch((error) => {
                 setStatus("error");
                 setMessage(error.message);
             });
 
-        return () => {
-            active = false;
-        };
-    }, [params]);
+    }, [token]);
 
     return (
         <div className="account-page">
@@ -55,14 +56,9 @@ export default function VerifyEmail() {
 
                 {status === "success" && (
                     <>
-                        <p className="account-success">
-                            {message}
-                        </p>
+                        <p className="account-success">{message}</p>
 
-                        <Link
-                            to="/login"
-                            className="account-link"
-                        >
+                        <Link to="/login" className="account-link">
                             Continue to login
                         </Link>
                     </>
@@ -70,14 +66,9 @@ export default function VerifyEmail() {
 
                 {status === "error" && (
                     <>
-                        <p className="account-error">
-                            {message}
-                        </p>
+                        <p className="account-error">{message}</p>
 
-                        <Link
-                            to="/login"
-                            className="account-link"
-                        >
+                        <Link to="/login" className="account-link">
                             Return to login
                         </Link>
                     </>

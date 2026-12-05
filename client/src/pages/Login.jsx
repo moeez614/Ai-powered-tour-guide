@@ -18,6 +18,8 @@ function GoogleIcon() {
 }
 
 function Login() {
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,11 +38,10 @@ function Login() {
     event.preventDefault();
 
     setError("");
+    setVerificationMessage("");
     setSubmitting(true);
 
     try {
-      await login(email, password);
-
       const loggedInUser = await login(email, password);
 
       navigate(
@@ -52,6 +53,12 @@ function Login() {
 
     } catch (error) {
       setError(error.message);
+
+      if (error.code === "EMAIL_NOT_VERIFIED") {
+        setVerificationMessage(
+          "Your email is not verified. Please resend the verification email."
+        );
+      }
 
     } finally {
       setSubmitting(false);
@@ -84,8 +91,6 @@ function Login() {
         throw new Error("Google authentication failed");
       }
 
-      await googleLogin(response.credential);
-
       const loggedInUser = await googleLogin(
         response.credential
       );
@@ -105,15 +110,47 @@ function Login() {
     }
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    // Connect your authentication API here.
-    console.log({ email, password, rememberMe });
-  }
+  async function resendVerification() {
+    if (!email.trim() || resending || resendCooldown > 0) {
+      return;
+    }
 
-  function handleGoogleLogin() {
-    // Connect Google OAuth here.
-    console.log("Google login clicked");
+    setResending(true);
+    setVerificationMessage("");
+
+    try {
+      const data = await apiRequest(
+        "/account/resend-verification",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            email: email.trim().toLowerCase()
+          })
+        }
+      );
+
+      setVerificationMessage(data.message);
+      setResendCooldown(60);
+
+      const interval = setInterval(() => {
+        setResendCooldown(previous => {
+          if (previous <= 1) {
+            clearInterval(interval);
+            return 0;
+          }
+
+          return previous - 1;
+        });
+      }, 1000);
+
+    } catch {
+      setVerificationMessage(
+        "Unable to process your request."
+      );
+
+    } finally {
+      setResending(false);
+    }
   }
 
   return (
@@ -760,17 +797,51 @@ function Login() {
                   Forgot password?
                 </Link>
               </div>
-              <button
-                type="button"
-                onClick={resendVerification}
-              >
-                Resend verification email
-              </button>
-
               {verificationMessage && (
-                <p>{verificationMessage}</p>
+                <p className="account-success">
+                  {verificationMessage}
+                </p>
               )}
 
+              {error && (
+                <p className="account-error">
+                  {error}
+                </p>
+              )}
+
+              {error && (
+                <button
+                  type="button"
+                  onClick={resendVerification}
+                  disabled={
+                    resending ||
+                    resendCooldown > 0 ||
+                    !email.trim()
+                  }
+                  className="account-button"
+                >
+                  {resending
+                    ? "Sending..."
+                    : resendCooldown > 0
+                      ? `Resend in ${resendCooldown}s`
+                      : "Resend verification email"}
+                </button>
+              )}
+              <button
+    type="button"
+    onClick={resendVerification}
+    disabled={
+        !email.trim() ||
+        resending ||
+        resendCooldown > 0
+    }
+>
+    {resending
+        ? "Sending..."
+        : resendCooldown > 0
+            ? `Resend in ${resendCooldown}s`
+            : "Resend verification email"}
+</button>
 
               <button
                 type="submit"

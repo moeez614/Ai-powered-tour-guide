@@ -55,3 +55,25 @@ export const refreshLimiter = rateLimit({
         message: "Too many session restoration requests."
     }
 });
+// Email verification resend protection
+export const resendVerificationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many verification requests. Please try later."
+    }
+});
+
+// Password reset protection
+export const passwordResetLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        message: "Too many password reset requests. Please try later."
+    }
+});

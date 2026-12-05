@@ -80,9 +80,11 @@ export const verifyEmail = async (req, res) => {
     }
 };
 
-// 2. RESEND VERIFICATION EMAIL
+// RESEND VERIFICATION EMAIL
+
 export const resendVerification = async (req, res) => {
     const genericResponse = {
+        success: true,
         message: "If an eligible account exists, a verification email will be sent."
     };
 
@@ -91,13 +93,15 @@ export const resendVerification = async (req, res) => {
 
         if (
             typeof email !== "string" ||
-            !validator.isEmail(email)
+            !validator.isEmail(email.trim())
         ) {
             return res.json(genericResponse);
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         const user = await User.findOne({
-            email: email.trim().toLowerCase(),
+            email: normalizedEmail,
             emailVerified: false
         });
 
@@ -105,23 +109,60 @@ export const resendVerification = async (req, res) => {
             return res.json(genericResponse);
         }
 
-        // Invalidate previous outstanding verification links.
+        const now = new Date();
+        const cooldown = 60 * 1000;
+
+        if (
+            user.verificationEmailSentAt &&
+            now - user.verificationEmailSentAt < cooldown
+        ) {
+            return res.json(genericResponse);
+        }
+
+        // Atomically reserve the resend window
+        const updatedUser = await User.findOneAndUpdate(
+            {
+                _id: user._id,
+                emailVerified: false,
+                $or: [
+                    { verificationEmailSentAt: null },
+                    {
+                        verificationEmailSentAt: {
+                            $lte: new Date(now.getTime() - cooldown)
+                        }
+                    }
+                ]
+            },
+            {
+                $set: {
+                    verificationEmailSentAt: now
+                }
+            },
+            {
+                new: true
+            }
+        );
+
+        if (!updatedUser) {
+            return res.json(genericResponse);
+        }
+
+        // Delete previous verification tokens
         await AuthToken.deleteMany({
             userId: user._id,
             purpose: "verify-email"
         });
 
+        // Generate fresh verification token
         const token = await createAccountToken(
             user._id,
             "verify-email",
             30
         );
 
-        const url = makeUrl(
-            "/verify-email",
-            token
-        );
+        const url = makeUrl("/verify-email", token);
 
+        // Send verification email
         await sendEmail({
             to: user.email,
             subject: "Verify your NOCK account",
@@ -131,11 +172,12 @@ export const resendVerification = async (req, res) => {
         return res.json(genericResponse);
 
     } catch (error) {
-        console.error("Resend verification:", error);
+        console.error("Resend verification error:", error);
 
         return res.json(genericResponse);
     }
 };
+
 
 // 3. FORGOT PASSWORD
 export const forgotPassword = async (req, res) => {

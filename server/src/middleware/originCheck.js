@@ -1,6 +1,10 @@
 const allowedOrigins = (
-    process.env.FRONTEND_URL || "http://localhost:5173"
-).split(",").map(value => value.trim());
+    process.env.ALLOWED_ORIGINS ||
+    "http://localhost:5173"
+)
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean);
 
 export const originCheck = (req, res, next) => {
     const origin = req.get("Origin");

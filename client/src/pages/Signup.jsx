@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import { apiRequest } from "../services/api";
@@ -12,10 +12,14 @@ export default function Signup() {
         password: "",
         confirmPassword: ""
     });
+    const resendLock = useRef(false);
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
+    const [registeredEmail, setRegisteredEmail] = useState("");
+    const [resending, setResending] = useState(false);
+    const [resendMessage, setResendMessage] = useState("");
 
     const handleChange = (e) => {
         setForm({
@@ -25,36 +29,74 @@ export default function Signup() {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
+    e.preventDefault();
 
-        setError("");
-        setSuccess("");
+    setError("");
+    setSuccess("");
+    setResendMessage("");
 
-        if (form.password !== form.confirmPassword) {
-            return setError("Passwords do not match");
+    if (form.password !== form.confirmPassword) {
+        return setError("Passwords do not match");
+    }
+
+    setLoading(true);
+
+    try {
+        const data = await apiRequest("/auth/register", {
+            method: "POST",
+            body: JSON.stringify({
+                name: form.name.trim(),
+                email: form.email.trim().toLowerCase(),
+                password: form.password
+            })
+        });
+
+        setRegisteredEmail(data.email || form.email);
+        setSuccess(data.message);
+
+    } catch (error) {
+        setError(error.message);
+
+        // Account created but email delivery failed
+        if (error.code === "EMAIL_DELIVERY_FAILED") {
+            setRegisteredEmail(form.email.trim().toLowerCase());
         }
 
-        setLoading(true);
+    } finally {
+        setLoading(false);
+    }
+};
 
-        try {
-            const data = await apiRequest("/auth/register", {
+ const handleResendVerification = async () => {
+    if (!registeredEmail || resendLock.current) return;
+
+    resendLock.current = true;
+    setResending(true);
+    setResendMessage("");
+
+    try {
+        const data = await apiRequest(
+            "/account/resend-verification",
+            {
                 method: "POST",
                 body: JSON.stringify({
-                    name: form.name,
-                    email: form.email,
-                    password: form.password
+                    email: registeredEmail
                 })
-            });
+            }
+        );
 
-            setSuccess(data.message);
+        setResendMessage(data.message);
 
-        } catch (error) {
-            setError(error.message);
+    } catch (error) {
+        setResendMessage(
+            error.message || "Unable to process your request. Please try again."
+        );
 
-        } finally {
-            setLoading(false);
-        }
-    };
+    } finally {
+        resendLock.current = false;
+        setResending(false);
+    }
+};
 
     return (
         <div className="account-page">
@@ -95,7 +137,8 @@ export default function Signup() {
                         name="email"
                         value={form.email}
                         onChange={handleChange}
-                        placeholder="you@example.com"
+                        autoComplete="email"
+                        placeholder="you@gmail.com"
                         required
                     />
 
@@ -107,6 +150,7 @@ export default function Signup() {
                         value={form.password}
                         onChange={handleChange}
                         placeholder="Minimum 10 characters"
+                        autoComplete="new-password"
                         minLength={10}
                         required
                     />
@@ -117,6 +161,7 @@ export default function Signup() {
                         type="password"
                         name="confirmPassword"
                         value={form.confirmPassword}
+                        autoComplete="new-password"
                         onChange={handleChange}
                         required
                     />
@@ -130,6 +175,31 @@ export default function Signup() {
                             : "Create account"}
                     </button>
                 </form>
+                {registeredEmail && (
+    <div className="verification-actions">
+        <p>
+            Check your inbox for the verification link.
+            Also check your spam folder.
+        </p>
+
+        <button
+            type="button"
+            className="account-button"
+            onClick={handleResendVerification}
+            disabled={resending}
+        >
+            {resending
+                ? "Sending..."
+                : "Resend verification email"}
+        </button>
+
+        {resendMessage && (
+            <p className="account-success">
+                {resendMessage}
+            </p>
+        )}
+    </div>
+)}
 
                 <p style={{ marginTop: 20 }}>
                     Already registered?{" "}

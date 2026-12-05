@@ -58,6 +58,8 @@ const sendLoginResponse = async (user, res) => {
 
 // REGISTER
 export const register = async (req, res) => {
+    let user = null;
+
     try {
         const { name, email, password } = req.body;
 
@@ -71,20 +73,21 @@ export const register = async (req, res) => {
             });
         }
 
+        const cleanName = name.trim();
         const normalizedEmail = email.trim().toLowerCase();
 
-        if (!validator.isEmail(normalizedEmail)) {
+        if (
+            cleanName.length < 2 ||
+            cleanName.length > 100
+        ) {
             return res.status(400).json({
-                message: "Invalid email address"
+                message: "Name must contain 2–100 characters"
             });
         }
 
-        if (
-            name.trim().length < 2 ||
-            name.trim().length > 100
-        ) {
+        if (!validator.isEmail(normalizedEmail)) {
             return res.status(400).json({
-                message: "Invalid name"
+                message: "Please enter a valid email address"
             });
         }
 
@@ -93,24 +96,14 @@ export const register = async (req, res) => {
             Buffer.byteLength(password, "utf8") > 72
         ) {
             return res.status(400).json({
-                message: "Invalid password length"
-            });
-        }
-
-        const existingUser = await User.findOne({
-            email: normalizedEmail
-        });
-
-        if (existingUser) {
-            return res.status(409).json({
-                message: "Email already registered"
+                message: "Password must be at least 10 characters"
             });
         }
 
         const passwordHash = await hashPassword(password);
 
-        const user = await User.create({
-            name: name.trim(),
+        user = await User.create({
+            name: cleanName,
             email: normalizedEmail,
             passwordHash,
             authProvider: "local",
@@ -143,21 +136,28 @@ export const register = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: "Account created. Please verify your email.",
+            emailSent: true,
+            message: "Account created. Please check your email to verify your account.",
             email: user.email
         });
 
     } catch (error) {
         if (error.code === 11000) {
             return res.status(409).json({
-                message: "Email already registered"
+                message: "This email is already registered. Try signing in or requesting verification again."
             });
         }
 
         console.error("Registration error:", error);
 
-        return res.status(500).json({
-            message: "Registration failed"
+        // Keep the pending account so the user can resend verification.
+        return res.status(503).json({
+            success: false,
+            accountCreated: Boolean(user),
+            code: user ? "EMAIL_DELIVERY_FAILED" : "REGISTRATION_FAILED",
+            message: user
+                ? "Your account was created, but verification email delivery failed. Please use resend verification."
+                : "Registration could not be completed. Please try again."
         });
     }
 };
@@ -170,15 +170,19 @@ export const login = async (req, res) => {
         if (
             typeof email !== "string" ||
             typeof password !== "string" ||
-            !validator.isEmail(email)
+            !validator.isEmail(email.trim()) ||
+            password.length === 0 ||
+            password.length > 72
         ) {
             return res.status(400).json({
                 message: "Invalid email or password"
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         const user = await User.findOne({
-            email: email.trim().toLowerCase()
+            email: normalizedEmail
         }).select("+passwordHash");
 
         if (!user || !user.passwordHash) {
@@ -198,13 +202,21 @@ export const login = async (req, res) => {
             });
         }
 
+        // Do not create a session before email verification.
+        if (!user.emailVerified) {
+            return res.status(403).json({
+                code: "EMAIL_NOT_VERIFIED",
+                message: "Please verify your email before signing in."
+            });
+        }
+
         return sendLoginResponse(user, res);
 
     } catch (error) {
         console.error("Login error:", error);
 
         return res.status(500).json({
-            message: "Login failed"
+            message: "Login failed. Please try again."
         });
     }
 };
