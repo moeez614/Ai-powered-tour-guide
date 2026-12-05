@@ -49,12 +49,11 @@ function App() {
           </Route>
 
           {/* Protected Routes */}
-            <Route path="/plan-trip" element={<PlanTrip />} />
-<<<<<<< Updated upstream
-            <Route path="/itinerary" element={<Itinerary />} />
-=======
+
+          
           <Route element={<ProtectedRoute />}>
->>>>>>> Stashed changes
+          <Route path="/plan-trip" element={<PlanTrip />} />
+          <Route path="/itinerary" element={<Itinerary />} />
             {/* Add other protected pages here */}
           </Route>
         </Routes>
